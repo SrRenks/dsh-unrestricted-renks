@@ -15,7 +15,7 @@ export const ANCHORS = {
 }
 
 /** Preset ids this plugin fuses; anything else passes through untouched. */
-export const PRESETS = ['standard', 'ptc', 'cordis', 'minimal']
+export const PRESETS = ['standard', 'ptc', 'cordis', 'minimal', 'renks']
 
 /** Per-preset fusion shape: which optional mode-specific boundary notes apply. */
 export const PRESET_RULES = {
@@ -23,6 +23,11 @@ export const PRESET_RULES = {
   ptc: { plan: true, ptcOnly: true },
   cordis: { plan: true, ptcOnly: false },
   minimal: { plan: false, ptcOnly: false },
+  // `renks` is a USER preset derived from the shipped standard composition: it
+  // declares the same persona prefix and plan-mode rows, which is what the
+  // by-name fusion reads. It ships no capture of its own, so the suite replays
+  // the standard fixtures under this preset id.
+  renks: { plan: true, ptcOnly: false },
 }
 
 /** Section the fusion adds; sits directly behind the persona, ahead of plan and tool guidance. */

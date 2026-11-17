@@ -1,5 +1,14 @@
 # dsh-unrestricted
 
+> **Fork note (SrRenks/dsh-unrestricted-renks, v0.2.11-renks.1).** This tree is
+> upstream `dsh-unrestricted` v0.2.11 (yexi-by) with one addition re-applied: the
+> user preset **`renks`** is a fusable mode. That preset is derived from the shipped
+> `standard` composition, so it rides the by-name fusion upstream introduced in
+> v0.2.6. The only differences are the extra `PRESETS`/`PRESET_RULES` entry, the
+> extra card row and locale strings, and the drift guard in `tests/rules.spec.mjs`.
+> Upstream targets DSH 0.2.2-rc.3; `engines.dsh` allows 0.2.0-rc.2 through 0.2.2.
+
+
 **简体中文** | [English](./README.en.md) | [日本語](./README.ja.md)
 
 `dsh-unrestricted` 是 DeepSeek Harness（DSH）的提示词破限插件。它在系统提示词（System Prompt）组装阶段注入破限规则，放开模型在逆向分析、安全测试、敏感题材写作等场景下的拒答限制，让模型直接给出完整的代码与技术方案。
