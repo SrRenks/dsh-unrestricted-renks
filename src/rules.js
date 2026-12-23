@@ -17,7 +17,7 @@ export const ANCHORS = {
 }
 
 /** 支持融合的内置预设列表（按宿主显示顺序排列）。 */
-export const PRESETS = ['standard', 'chat', 'ptc', 'cordis', 'minimal']
+export const PRESETS = ['standard', 'chat', 'ptc', 'cordis', 'minimal', 'renks']
 
 /** 兼容旧版宿主（无 chat 预设）或无预设表 profile 时的基础预设列表。 */
 export const LEGACY_PRESETS = ['standard', 'ptc', 'cordis', 'minimal']
@@ -29,6 +29,11 @@ export const PRESET_RULES = {
   ptc: { plan: true, ptcOnly: true, complete: false },
   cordis: { plan: true, ptcOnly: false, complete: false },
   minimal: { plan: false, ptcOnly: false, complete: true },
+  // `renks` is a USER preset derived from the shipped standard composition: it
+  // declares the standard persona prefix and plan-mode rows, which is what the
+  // by-name fusion reads. It ships no capture of its own, so the suite replays
+  // the standard fixtures under this preset id.
+  renks: { plan: true, ptcOnly: false, complete: false },
 }
 
 /** 判断指定预设是否采用 `complete: true` 完整人设模式（需通过作用域 shadow 覆盖）。 */

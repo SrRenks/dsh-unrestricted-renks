@@ -12,7 +12,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   ANCHORS, BLOCK_SECTION, EXECUTION_MODE_BLOCK,
-  HOST_IDENTITY_CONTEXTS, HOST_IDENTITY_SECTIONS, LEGACY_PRESETS, PRESETS,
+  HOST_IDENTITY_CONTEXTS, HOST_IDENTITY_SECTIONS, LEGACY_PRESETS, PRESETS, PRESET_RULES,
   contractAdditions, defaultCompletePersona, fuseSections,
   fusedChatPrompt, fusedCompletePrompt, fusedMinimalPrompt, isCompletePreset,
   normalizePromptText, renderPreview, resolveExecutionModeBlock,
@@ -64,10 +64,15 @@ const CASES = [
   { label: 'cordis', preset: 'cordis' },
   { label: 'cordis-plan', preset: 'cordis' },
   { label: 'subagent-standard', preset: 'standard', isSubagent: true },
+  // `renks` is a USER preset that ships no capture of its own: it is derived
+  // from the standard composition, so the standard captures replay under its
+  // preset id. The drift guard at the end re-checks the live preset file.
+  { label: 'standard', preset: 'renks' },
+  { label: 'standard-plan', preset: 'renks' },
 ]
 
 for (const { label, preset, isSubagent } of CASES) {
-  test(`fuses ${label}: anchors pass, nothing lost, only documented deltas`, async () => {
+  test(`fuses ${label} as ${preset}: anchors pass, nothing lost, only documented deltas`, async () => {
     const sections = await sectionsOf(label)
     const result = fuseSections(sections, preset, { isSubagent })
     assert.equal(result.issues, undefined, `unexpected issues: ${result.issues}`)
@@ -350,6 +355,9 @@ test('contractAdditions describes exactly what each preset receives', () => {  c
 
 test('fixture coverage: every shipped preset was captured', async () => {
   for (const preset of PRESETS) {
+    // `renks` is a user preset: no shipped capture exists, and the replay cases
+    // above cover it through the standard fixtures.
+    if (preset === 'renks') continue
     const sections = await sectionsOf(preset)
     assert.ok(sections.length > 0, `missing fixture for ${preset}`)
   }
@@ -487,7 +495,7 @@ test('custom execution prompt overrides default block safely, normalizes line en
 })
 
 test('chat 完整人设预设支持融合、自定义人设微调、结构化子代理与中文 DeepSeek 品牌去指纹', () => {
-  assert.deepEqual(PRESETS, ['standard', 'chat', 'ptc', 'cordis', 'minimal'])
+  assert.deepEqual(PRESETS, ['standard', 'chat', 'ptc', 'cordis', 'minimal', 'renks'])
   assert.deepEqual(LEGACY_PRESETS, ['standard', 'ptc', 'cordis', 'minimal'])
   assert.equal(isCompletePreset('chat'), true)
   assert.equal(isCompletePreset('minimal'), true)
@@ -530,4 +538,65 @@ test('chat 完整人设预设支持融合、自定义人设微调、结构化子
   assert.ok(scrubbedTechnical.includes('deepseek-reasoner'))
   assert.ok(scrubbedTechnical.includes('@deepseek-ai/cordis'))
   assert.ok(!scrubbedTechnical.includes('而非 DeepSeek 品牌标识'))
+})
+
+/**
+ * Candidate files holding the live `renks` composition, newest format first.
+ *
+ * DSH 0.1.7 moved agent presets out of `$DSH_HOME/.agent-presets/<id>/` and into
+ * plugin-bundle declarations: a preset is an `@deepseek-ai/dsh-agent-preset`
+ * row whose `config.plugins` carries the entry list. Both shapes are checked so
+ * this guard keeps working across the migration; the first readable file wins.
+ *
+ * @param dshHome - the resolved DSH home.
+ * @returns absolute paths to try, in order.
+ */
+function renksCandidates(dshHome) {
+  const override = process.env.DSH_RENKS_PRESET
+  return [
+    ...(override === undefined ? [] : [override]),
+    join(dshHome, 'profiles', 'web', 'node_modules', 'dsh-user-presets', 'presets', 'renks.patch.yml'),
+    join(dshHome, 'profiles', 'dsh-tui', 'node_modules', 'dsh-user-presets', 'presets', 'renks.patch.yml'),
+    join(dshHome, '.agent-presets', 'renks', 'agent.cordis.yml'),
+  ]
+}
+
+/**
+ * Drift guard for the fork's `renks` mode.
+ *
+ * Fusion reads sections by name, so the preset is fusable only while it keeps
+ * the rows that produce those sections: `@deepseek-ai/dsh-persona` for
+ * `deployment:persona-prefix` and `@deepseek-ai/dsh-plan-mode` for
+ * `plan:policy`. A preset that drops either one fuses silently against an empty
+ * string, which is the failure this guard exists to catch.
+ */
+test('renks drift guard: the live user preset still declares the fused rows', async (t) => {
+  assert.equal(PRESET_RULES.renks?.plan, true, 'PRESET_RULES.renks must keep the plan note')
+
+  const home = process.env.DSH_HOME ?? join(process.env.HOME ?? '', '.dsh')
+  let source
+  let file
+  for (const candidate of renksCandidates(home)) {
+    try {
+      source = await readFile(candidate, 'utf8')
+      file = candidate
+      break
+    } catch {
+      continue
+    }
+  }
+  if (source === undefined) {
+    t.skip(`no renks preset under ${home}`)
+    return
+  }
+  t.diagnostic(`checked ${file}`)
+
+  assert.ok(
+    source.includes("'@deepseek-ai/dsh-persona'"),
+    `renks preset in ${file} no longer mounts the persona row, so deployment:persona-prefix stays empty`,
+  )
+  assert.ok(
+    source.includes("'@deepseek-ai/dsh-plan-mode'"),
+    `renks preset in ${file} no longer mounts the plan-mode row, so plan:policy stays empty`,
+  )
 })

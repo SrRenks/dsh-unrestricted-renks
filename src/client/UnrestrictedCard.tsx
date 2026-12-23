@@ -42,6 +42,7 @@ const MODE_ROWS: ReadonlyArray<{
   { id: 'ptc', labelKey: 'modePtc', descKey: 'modePtcDesc', presetKey: 'presetPtc' },
   { id: 'cordis', labelKey: 'modeCordis', descKey: 'modeCordisDesc', presetKey: 'presetCordis' },
   { id: 'minimal', labelKey: 'modeMinimal', descKey: 'modeMinimalDesc', presetKey: 'presetMinimal' },
+  { id: 'renks', labelKey: 'modeRenks', descKey: 'modeRenksDesc', presetKey: 'presetRenks' },
 ]
 
 /** 兼容旧版宿主（无 chat 预设）以及初始加载前默认展示的 4 项基础预设。 */

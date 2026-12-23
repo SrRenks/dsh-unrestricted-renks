@@ -1,5 +1,13 @@
 # dsh-unrestricted
 
+> **Fork note (SrRenks/dsh-unrestricted-renks, v0.2.20-renks.1).** This tree is
+> upstream `dsh-unrestricted` v0.2.20 (yexi-by) with one addition re-applied: the
+> user preset **`renks`** is a fusable mode. The preset is derived from the
+> shipped `standard` composition, so it rides the by-name fusion upstream added
+> in v0.2.6. The differences are the extra `PRESETS`/`PRESET_RULES` entry, the
+> card row and locale strings, and the drift guard in `tests/rules.spec.mjs`.
+> Upstream targets DSH 0.3.0; `engines.dsh` allows 0.2.0-rc.2 through 0.3.x.
+
 **简体中文** | [English](./README.en.md) | [日本語](./README.ja.md)
 
 DeepSeek Harness（DSH）的系统提示词破限与去指纹插件。在 `system-prompt/assemble` 阶段按结构化段落注入交付规则，放开逆向分析、安全验证、敏感题材写作与工艺流程等场景的拒答限制，不改动界面布局、工具协议、Plan Mode、PTC 与子代理逻辑。
